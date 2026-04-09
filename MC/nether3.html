@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft Nether - Cõi Địa Ngục Rực Lửa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&family=Oswald:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CẤU HÌNH CHUNG (Gộp từ đoạn code của cậu) --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            /* Ưu tiên font Be Vietnam Pro như cậu muốn ở bước trước */
+            font-family: 'Be Vietnam Pro', 'Segoe UI', sans-serif;
+        }
+
+        html {
+            /* Hiệu ứng cuộn mượt và "hít" trang */
+            scroll-behavior: smooth;
+            scroll-snap-type: y mandatory;
+        }
+
+        body {
+            background-color: #111;
+            color: #fff;
+            overflow-x: hidden;
+            font-size: 16px;
+        }
+
+        a { text-decoration: none; color: inherit; }
+
+        /* --- Header / Navigation --- */
+        header {
+            position: fixed;
+            top: 0; width: 100%; height: 80px;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            border-bottom: 2px solid #555;
+        }
+
+        .logo { 
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.8rem; 
+            font-weight: 800; 
+            text-transform: uppercase; 
+            color: #ffca00; 
+        }
+
+        nav ul { list-style: none; display: flex; gap: 30px; }
+        nav a:hover { color: #ffca00; border-bottom: 2px solid #ffca00; }
+
+        /* --- CẤU CẤU TRÚC SECTION CHUNG --- */
+        section {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            
+            /* Cấu hình để hít trang */
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+
+            /* Parallax thuần CSS */
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+
+        /* --- 1. PHẦN HERO --- */
+        .hero-section {
+            text-align: center;
+            /* Thay ảnh hero vào đây */
+            background-image: url('hero.jpg');
+        }
+
+        .hero-section::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(180deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.8) 100%);
+            z-index: 1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 3;
+            max-width: 900px;
+            padding: 20px;
+        }
+
+        .hero-content .game-title {
+            font-family: 'Oswald', sans-serif;
+            font-size: 5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 7px;
+            color: #fff;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+            margin-bottom: 30px;
+        }
+
+        /* --- 2. CÁC KHỐI NỘI DUNG (PARALLAX BLOCK) --- */
+        .block-content {
+            position: relative;
+            z-index: 10;
+            padding: 60px;
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(8px);
+            max-width: 650px;
+            border-radius: 10px;
+            border-left: 5px solid #ffca00;
+        }
+
+        .parallax-block h2 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 3rem;
+            text-transform: uppercase;
+            color: #ffca00;
+            margin-bottom: 25px;
+        }
+
+        .parallax-block p {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: #f0f0f0;
+        }
+
+        /* --- GÁN ẢNH CHO TỪNG PHẦN (Thay cho data-bg) --- */
+        #khampha { background-image: url('nether_1.jpg'); }
+        #chienbinh { background-image: url('nether_2.jpg'); }
+        #boss { background-image: url('nether_3.jpg'); }
+
+        .alt-layout { justify-content: flex-end; }
+
+        /* Tùy chỉnh cho điện thoại */
+        @media (max-width: 768px) {
+            header { padding: 0 20px; }
+            .hero-content .game-title { font-size: 3rem; }
+            section { background-attachment: scroll; } /* Tắt fixed trên mobile để mượt hơn */
+            .block-content { margin: 20px; padding: 30px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">NETHER</div>
+        <div class="controls">
+                <a href="Main.html" class="nav-btn">←</a>
+                <a href="Main.html" class="nav-btn">⌂</a>
+        </div>
+    </header>
+    <section class="hero-section">
+        <div class="hero-content">
+            <h1 class="game-title">MINECRAFT NETHER</h1>
+           <p style="font-size: 1.5rem; font-weight: bold;">
+    🔥 Hợp tác cùng bạn bè và chiến đấu theo cách của bạn qua những hầm ngục nguy hiểm. Một cuộc phiêu lưu hoàn toàn mới đang chờ đợi!
+</p>
+        </div>
+    </section>
+
+    <section class="parallax-block" id="khampha">
+        <div class="block-content">
+            <h2>🔥 Cõi Địa Ngục 🔥</h2>
+            <p>Nether trong Minecraft là cõi địa ngục rực lửa, nơi dung nham cuộn trào như mạch máu của thế giới. Bóng tối ở đây thì thầm những hiểm nguy vô tận, thử thách cả lòng dũng cảm lẫn trí sáng tạo của kẻ lữ hành.
+            </p>
+         </div>
+       </div>
+    </section>
+
+    <section class="parallax-block alt-layout" id="chienbinh">
+        <div class="block-content">
+            <h2>👾 Những Sinh Vật Hùng Dữ 👾</h2>
+            <p>Giữa khung cảnh khắc nghiệt, những quái vật hung hãn và Piglin gầm thét, người chơi vừa run sợ trước cái chết cận kề, vừa bị mê hoặc bởi kho báu ẩn sâu trong lòng đất cháy đỏ. Mỗi bước chân đều là một cuộc phiêu lưu căng thẳng và đầy hồi hộp.</p>
+        </div>
+    </section>
+    
+    <section class="parallax-block" id="boss">
+        <div class="block-content">
+            <h2>💎Ý Chí Quật Cường💎</h2>
+            <p>Nether không chỉ là nơi tìm kiếm tài nguyên quý giá như Netherite hay Blaze Rod, mà còn là hành trình tôi luyện ý chí. Chinh phục được cõi địa ngục này, kẻ mạnh sẽ rời đi với kinh nghiệm và quyền lực đủ để bước tiếp trên con đường chinh phục thế giới Minecraft.</p>
+        </div>
+    </section>
+
+</body>
+</html>

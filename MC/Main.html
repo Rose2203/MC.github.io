@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft Universe - Full Journey</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================
+           1. BIẾN MÀU SẮC & CẤU HÌNH CHUNG
+        ========================================= */
+        :root {
+            --bg-dark: #0a0a0a;
+            --text-main: #ffffff;
+            --text-dim: #b0b0b0;
+            --pixel-border: #444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body, html { height: 100%; background: #000; overflow: hidden; color: white; font-family: 'Inter', sans-serif; }
+        
+        /* Input điều khiển (Ẩn đi) */
+        #play-trigger, #s1, #s2, #s3 { display: none; position: absolute; }
+
+        .global-bg { 
+            position: fixed; width: 100%; height: 100%; 
+            background: #111 url('bg.png') center/cover; /* Ảnh nền trang 1 */
+            z-index: 1; filter: brightness(0.3); 
+        }
+
+        /* =========================================
+           2. TRANG 1: LỰA CHỌN MENU (Z-INDEX: 10)
+        ========================================= */
+        .page-selection { 
+            position: relative; z-index: 10;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; 
+            height: 100vh; transition: opacity 0.5s ease;
+        }
+        
+        #play-trigger:checked ~ .page-selection { opacity: 0; pointer-events: none; visibility: hidden; }
+
+        .menu-wrapper { display: flex; gap: 30px; align-items: center; background: rgba(0, 0, 0, 0.85); padding: 40px; border: 4px solid #333; }
+        .btns-column { display: flex; flex-direction: column; gap: 15px; width: 280px; }
+        
+        .mc-btn { 
+            background: #C6C6C6; border: 4px solid; border-color: #FFF #555 #555 #FFF; 
+            padding: 15px; color: #333; cursor: pointer; font-size: 10px; text-align: center;
+            font-family: 'Press Start 2P'; text-transform: uppercase; transition: 0.2s;
+        }
+        .mc-btn:hover { background: #90B8F8; color: white; }
+
+        /* Đổi màu xanh khi chọn skin */
+        #s1:checked ~ .page-selection .btn-s1, 
+        #s2:checked ~ .page-selection .btn-s2, 
+        #s3:checked ~ .page-selection .btn-s3 { 
+            background: #5f5 !important; border-color: #fff #2a2 #2a2 #fff !important; 
+        }
+
+        .skin-box { width: 200px; height: 280px; background: rgba(0,0,0,0.5); border: 4px solid #1e1e1e; display: flex; justify-content: center; align-items: center; }
+        .skin-img { width: 150px; image-rendering: pixelated; display: none; }
+        #s1:checked ~ .page-selection .skin-1, 
+        #s2:checked ~ .page-selection .skin-2, 
+        #s3:checked ~ .page-selection .skin-3 { display: block; }
+
+        /* =========================================
+           3. MÀN HÌNH LOADING (Z-INDEX: 100)
+        ========================================= */
+        .loading-overlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: #1a1a1a; z-index: 100; 
+            display: none; flex-direction: column; justify-content: center; align-items: center; 
+        }
+        
+        #play-trigger:checked ~ .loading-overlay { 
+            display: flex; 
+            animation: hideLoading 0.1s 1.1s forwards; /* Ẩn sau 1.1s */
+        }
+
+        .progress-bar { width: 400px; height: 30px; border: 3px solid white; padding: 3px; margin-top: 25px; }
+        .progress-fill { height: 100%; background: #5f5; width: 0%; }
+        #play-trigger:checked ~ .loading-overlay .progress-fill { animation: fillBar 1s linear forwards; }
+
+        /* =========================================
+           4. TRANG 2: SLIDER CỦA BẠN (Z-INDEX: 50)
+        ========================================= */
+       .page-epic { 
+           position: fixed;
+           top: 0; left: 0;
+           width: 100%; height: 100%;
+           background-color: var(--bg-dark);
+           z-index: 50;
+
+           display: flex;
+           justify-content: center;
+           align-items: center;
+
+           opacity: 0;
+           pointer-events: none;
+        }
+
+       /* Khi chọn Skin 1 + Play */
+       #s1:checked ~ #play-trigger:checked ~ .page-epic { 
+           opacity: 1;
+           pointer-events: auto;
+           animation: fadeIn 0.8s 1.1s both; 
+        }
+       #s3:checked ~ #play-trigger:checked ~ .page-epic {
+           display: none !important;
+        } 
+        /* --- CSS SLIDER CỦA BẠN --- */
+        .slider-container {
+            display: flex; align-items: center; max-width: 1200px; width: 90%; gap: 60px; position: relative;
+        }
+
+        .image-viewport {
+            flex: 1.2; position: relative; background: #151515;
+            clip-path: polygon( 0% 10%, 4% 10%, 4% 4%, 10% 4%, 10% 0%, 90% 0%, 90% 4%, 96% 4%, 96% 10%, 100% 10%, 100% 90%, 96% 90%, 96% 96%, 90% 96%, 90% 100%, 10% 100%, 10% 96%, 4% 96%, 4% 90%, 0% 90% );
+        }
+
+        .image-viewport img {
+            width: 100%; height: 550px; object-fit: cover; display: block;
+            filter: brightness(0.8); transition: opacity 0.4s ease, transform 0.6s ease;
+        }
+
+        .text-content {
+            flex: 1; position: relative; min-height: 480px; display: flex; flex-direction: column; justify-content: center; text-align: left;
+        }
+
+        .slider-page { display: none; animation: slideIn 0.5s ease-out forwards; }
+        .slider-page.active { display: block; }
+
+        .title {
+            font-family: 'Press Start 2P', cursive; font-size: 20px; line-height: 1.6;
+            margin-bottom: 25px; text-transform: uppercase; color: #fff;
+        }
+
+        .description { font-size: 16px; line-height: 1.7; color: var(--text-dim); }
+
+        .list-items { list-style: none; margin-top: 15px; }
+        .list-items li { margin-bottom: 15px; padding-left: 15px; border-left: 2px solid #444; }
+        .list-items strong { display: block; color: #fff; margin-bottom: 5px; font-size: 14px; text-transform: uppercase; }
+
+        /* Nút điều hướng Slider */
+        .controls { display: flex; gap: 20px; margin-top: 30px; }
+        .nav-btn {
+            width: 50px; height: 50px; background: transparent; border: 2px solid var(--pixel-border);
+            color: #fff; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s;
+        }
+        .nav-btn:hover { border-color: #fff; background: rgba(255,255,255,0.1); }
+        .nav-btn.active-btn { border: 2px solid #fff; outline: 2px solid #fff; outline-offset: 4px; }
+
+        /* --- ANIMATIONS CHUNG --- */
+        @keyframes fillBar { to { width: 100%; } }
+        @keyframes hideLoading { to { opacity: 0; visibility: hidden; z-index: -1; display: none; } }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(15px); } to { opacity: 1; transform: translateX(0); } }
+
+        @media (max-width: 900px) {
+            .slider-container { flex-direction: column; text-align: center; height: auto; padding: 40px 0; }
+            .image-viewport img { height: 250px; }
+            .text-content { min-height: auto; text-align: center; }
+            .controls { justify-content: center; }
+            .list-items li { border-left: none; padding-left: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="global-bg"></div>
+
+    <!-- HỆ THỐNG ĐIỀU KHIỂN TRANG 1 -->
+    <input type="radio" name="rd-skin" id="s1" checked>
+<input type="radio" name="rd-skin" id="s2">
+<input type="radio" name="rd-skin" id="s3">
+<input type="checkbox" id="play-trigger">
+
+    <!-- ================= TRANG 1: CHỌN SKIN ================= -->
+    <div class="page-selection">
+        <h1 style="text-shadow:4px 4px #000; margin-bottom:40px; font-size: 40px; font-family: 'Press Start 2P';">MINECRAFT</h1>
+        <div class="menu-wrapper">
+            <div class="btns-column">
+                <label for="play-trigger" class="mc-btn" style="background:#5da52d; color:white; border-color: #fff #2a2 #2a2 #fff;">CHƠI NGAY</label>
+                <label for="s1" class="mc-btn btn-s1">Skin 1: Warrior</label>
+                <label for="s2" class="mc-btn btn-s2">Skin 2: Miner</label>
+                <label for="s3" class="mc-btn btn-s3">Skin 3: Villager</label>
+            </div>
+            <div class="skin-box">
+                <img src="skin1.png" class="skin-img skin-1" alt="Skin 1">
+                <img src="skin2.png" class="skin-img skin-2" alt="Skin 2">
+                <img src="skin3.png" class="skin-img skin-3" alt="Skin 3">
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MÀN HÌNH LOADING ================= -->
+    <div class="loading-overlay">
+        <h2 style="font-family: 'Press Start 2P'; font-size: 14px; letter-spacing: 3px;">ĐANG TẢI ĐỊA HÌNH...</h2>
+        <div class="progress-bar"><div class="progress-fill"></div></div>
+    </div>
+
+    <!-- ================= TRANG 2: SLIDER CỦA BẠN ================= -->
+    <div class="page-epic">
+        <div class="slider-container">
+            <div class="image-viewport">
+                <img id="main-img" src="https://www.minecraft.net/content/dam/games/minecraft/key-art/Games_Subnav_Minecraft-Vanilla.jpg" alt="Minecraft Art">
+            </div>
+
+            <div class="text-content">
+                <!-- Slide 1 -->
+                <div class="slider-page active" id="p1">
+                    <h1 class="title">MINECRAFT: BẢN ANH HÙNG CA CỦA NHỮNG KHỐI VUÔNG</h1>
+                    <p class="description">
+                        Minecraft là bản giao hưởng giữa thực tại và mộng tưởng, nơi bạn là vị kiến trúc sư tự tay thêu dệt nên định mệnh của chính mình giữa thế giới khối vuông đại ngàn kỳ vĩ.
+                    </p>
+                </div>
+
+                <!-- Slide 2 -->
+                <div class="slider-page" id="p2">
+                    <h1 class="title">NHỮNG CUNG BẬC SINH TỒN VÀ SÁNG TẠO</h1>
+                    <ul class="list-items description">
+                        <li>
+                            <strong>Sinh tồn – Khúc ca ý chí</strong>
+                            Từ đôi bàn tay trắng, bạn chắt chiu từng nguồn tài nguyên để viết nên huyền thoại về sức mạnh con người.
+                        </li>
+                        <li>
+                            <strong>Sáng tạo – Giấc mơ vĩnh hằng</strong>
+                            Rũ bỏ mọi xiềng xích vật lý, trí tưởng tượng được chắp cánh để tạc nên những kỳ quan vĩ đại.
+                        </li>
+                        <li>
+                            <strong>Siêu khó – Vũ điệu định mệnh</strong>
+                            Một thử thách nghiệt ngã nơi sai lầm không có cơ hội sửa chữa.
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Slide 3 -->
+                <div class="slider-page" id="p3">
+                    <h1 class="title">KHÁM PHÁ OVERWORLD: BẢN GIAO HƯỞNG THIÊN NHIÊN</h1>
+                    <ul class="list-items description">
+                        <li>
+                            <strong>Khai phá & Chế tác</strong>
+                            Dưới lớp cỏ xanh là kho báu vĩnh cửu, đợi tay người nhào nặn.
+                        </li>
+                        <li>
+                            <strong>Kỳ quan thiên nhiên</strong>
+                            Bức tranh thủy mặc trải dài từ rừng thẳm đến núi tuyết.
+                        </li>
+                        <li>
+                            <strong>Nhịp sống điền viên</strong>
+                            Những phút giây tĩnh lặng bên cánh đồng vàng và đàn gia súc hiền lành.
+                        </li>
+                    </ul>
+                </div>
+
+               <div class="controls">
+
+                    <button class="nav-btn" id="btn-prev" onclick="changePage(-1)">←</button>
+
+                    <button class="nav-btn active-btn" id="btn-next" onclick="changePage(1)">→</button>
+
+                    <label for="play-trigger" class="nav-btn">⌂</label>
+               </div>
+              </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= SCRIPT SLIDER ================= -->
+    <script>
+        // Cấu hình ảnh cho từng trang (Nhớ đổi tên file ảnh của bạn cho đúng nhé)
+        const images = [
+            "anh-trang-1.jpg", // Ảnh trang 1
+            "anh-trang-2.jpg", // Ảnh trang 2
+            "anh-trang-3.jpg", // Ảnh trang 3
+        ];
+
+        let currentIndex = 0; 
+        const totalPages = 3;
+
+        function changePage(direction) {
+            // Đổi class để biết đang ở slide nào trong JavaScript
+            const pages = document.querySelectorAll('.slider-page');
+            pages[currentIndex].classList.remove('active');
+
+            currentIndex = (currentIndex + direction + totalPages) % totalPages;
+
+            pages[currentIndex].classList.add('active');
+
+            const imgElement = document.getElementById('main-img');
+            imgElement.style.opacity = '0';
+            setTimeout(() => {
+                imgElement.src = images[currentIndex];
+                imgElement.style.opacity = '1';
+            }, 300);
+
+            const btnNext = document.getElementById('btn-next');
+            const btnPrev = document.getElementById('btn-prev');
+            
+            if(direction > 0) {
+                btnNext.classList.add('active-btn');
+                btnPrev.classList.remove('active-btn');
+            } else {
+                btnPrev.classList.add('active-btn');
+                btnNext.classList.remove('active-btn');
+            }
+        }
+
+   document.getElementById('play-trigger').addEventListener('change', function() {
+        // Nếu nút Chơi Ngay được bấm (checked)
+        if (this.checked) {
+            // Đợi 1.1 giây cho hiệu ứng Loading chạy xong
+            setTimeout(function() {
+                if (document.getElementById('s2').checked) {
+                    // Nếu chọn Skin 2 -> Chuyển đến Nether
+                    window.location.href = 'nether3.html'; 
+                } else if (document.getElementById('s3').checked) {
+                    // Nếu chọn Skin 3 -> Chuyển đến Ender
+                    window.location.href = 'Ender.html';   
+                }
+                // Lưu ý: Nếu chọn s1, CSS của bạn đã tự xử lý hiện Slider trong cùng trang.
+            }, 1100); 
+        }
+    });
+</script>
+</body>
+</html>

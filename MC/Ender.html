@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft Character Pop-out</title>
+    <style>
+        /* 1. CẤU HÌNH CHUNG */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #2d0a31; /* Màu tím đậm */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: visible; /* Ngăn cuộn trang */
+        }
+        .ender-title {
+            color: #dfa6ff; 
+            text-shadow: 0 0 15px rgba(191, 0, 255, 0.8);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.8rem;
+            text-transform: uppercase;
+        }
+
+        /* Hiệu ứng hào quang riêng cho icon */
+        .ender-title span {
+            filter: drop-shadow(0 0 8px #bf00ff);
+            font-size: 2rem;
+        }
+
+        .how-it-works-container {
+            text-align: center;
+            width: 100%;
+            max-width: 1400px;
+            padding: 20px;
+        }
+
+        .main-title {
+            font-size: 3rem;
+            margin-bottom: 70px; /* Tăng khoảng cách để hình trồi lên không bị che */
+            letter-spacing: 5px;
+            text-transform: uppercase;
+        }
+
+        /* 2. ĐIỀU KHIỂN RADIO */
+        input[type="radio"] {
+            display: none;
+        }
+
+        /* 3. BỐ CỤC CHÍNH */
+        .content-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* 4. KHU VỰC HÌNH ẢNH (BÊN TRÁI) */
+        .image-selection {
+            display: flex;
+            gap: 15px;
+            transition: transform 0.6s ease;
+            flex-shrink: 0;
+        }
+
+        /* KHUNG VÀNG (DỰA TRÊN LABEL) */
+        .card {
+            width: 220px;
+            height: 330px;
+            border: 8px solid #f2a900; /* Khung vàng dày hơn */
+            cursor: pointer;
+            
+            /* --- ĐIỂM CHÍNH: KHÔNG CẮT HÌNH --- */
+            overflow: visible; 
+            
+            position: relative; /* Làm gốc tọa độ cho hình ảnh bên trong */
+            transition: all 0.4s ease;
+            filter: brightness(0.4) grayscale(0.5);
+            background-color: rgba(0,0,0,0.3); /* Nền mờ bên trong khung */
+        }
+
+        /* HÌNH ẢNH (TRỒI RA NGOÀI) */
+        .card img {
+            /* --- ĐIỂM CHÍNH: ĐẶT HÌNH LÊN TRÊN VÀ CHO TRỒI --- */
+            position: absolute;
+            z-index: 10; /* Luôn nằm trên border */
+            width: 130%; /* Cho hình to hơn khung */
+            height: auto;
+            top: 50%; /* Căn giữa */
+            left: 50%;
+            transform: translate(-50%, -50%) scale(1.1); /* Phóng to nhẹ và căn giữa */
+            object-fit: contain;
+            display: block;
+            transition: transform 0.4s ease;
+        }
+
+        /* Hiệu ứng khi Hover */
+        .card:hover {
+            filter: brightness(0.8);
+        }
+        .card:hover img {
+            transform: translate(-50%, -50%) scale(1.15); /* Phóng to hình hơn nữa */
+        }
+
+        /* 5. KHU VỰC NỘI DUNG (BÊN PHẢI) */
+        .text-display {
+            width: 0;
+            opacity: 0;
+            overflow: visible;
+            text-align: left;
+            transition: all 0.6s ease;
+            padding-left: 0;
+        }
+
+        .info-block {
+            display: none;
+            min-width: 450px;
+        }
+
+        /* 6. LOGIC CHỌN */
+        
+        #feat1:checked ~ .content-wrapper .card-1,
+        #feat2:checked ~ .content-wrapper .card-2,
+        #feat3:checked ~ .content-wrapper .card-3 {
+            filter: brightness(1) grayscale(0);
+            border-color: #fff; /* Đổi khung sang trắng */
+            transform: translateY(-15px);
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.4);
+        }
+        /* Hình ảnh được chọn cũng trồi ra mạnh hơn */
+        #feat1:checked ~ .content-wrapper .card-1 img,
+        #feat2:checked ~ .content-wrapper .card-2 img,
+        #feat3:checked ~ .content-wrapper .card-3 img {
+            transform: translate(-50%, -50%) scale(1.15);
+        }
+
+        #feat1:checked ~ .content-wrapper .text-display,
+        #feat2:checked ~ .content-wrapper .text-display,
+        #feat3:checked ~ .content-wrapper .text-display {
+            width: 550px;
+            opacity: 1;
+            padding-left: 60px;
+        }
+
+        #feat1:checked ~ .content-wrapper #info1,
+        #feat2:checked ~ .content-wrapper #info2,
+        #feat3:checked ~ .content-wrapper #info3 {
+            display: block;
+            animation: fadeInRight 0.5s ease forwards;
+        }
+
+        /* 7. STYLE CHỮ (GIỮ NGUYÊN CODE CỦA BẠN) */
+        h2 {
+            color: #dfa6ff;
+            text-shadow: 0 0 15px rgba(191, 0, 255, 0.7);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: flex-start;
+            margin-top: 0;
+            font-size: 2rem;
+        }
+
+        .ender-text {
+            color: #e0aaff;
+            text-shadow: 0 0 10px #7b2cbf, 0 0 20px #3c096c;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            font-size: 1.2rem;
+        }
+
+        @keyframes fadeInRight {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .main-title {
+    font-size: 3.5rem;
+    margin-bottom: 80px;
+    letter-spacing: 8px;
+    text-transform: uppercase;
+    color: #e0aaff;
+    text-align: center;
+    /* Đổ bóng nhiều lớp tạo hào quang tím */
+    text-shadow: 
+        0 0 10px #7b2cbf,
+        0 0 20px #9d4edd,
+        0 0 40px #c77dff;
+    /* Hiệu ứng nhịp thở */
+    animation: enderGlow 3s infinite alternate;
+}
+
+@keyframes enderGlow {
+    from {
+        text-shadow: 0 0 10px #7b2cbf, 0 0 20px #9d4edd;
+        transform: scale(1);
+    }
+    to {
+        text-shadow: 0 0 20px #bf00ff, 0 0 40px #ff00ff, 0 0 60px #bf00ff;
+        transform: scale(1.03);
+    }
+}
+    </style>
+</head>
+<body>
+     <header>
+     <div class="controls">
+                <a href="Main.html" class="nav-btn">←</a>
+                <a href="Main.html" class="nav-btn">⌂</a>
+     </div>
+    </header>
+
+<div class="how-it-works-container">
+    <h1 class="main-title">THE END: VỰC THẲM VÔ TẬN</h1>
+
+    <input type="radio" name="feature" id="feat1">
+    <input type="radio" name="feature" id="feat2">
+    <input type="radio" name="feature" id="feat3">
+
+    <div class="content-wrapper">
+        <div class="image-selection">
+            <label for="feat1" class="card card-1">
+                <img src="Ender-4.PNG">
+            </label>
+            <label for="feat2" class="card card-2">
+                <img src="Ender-3.PNG">
+            </label>
+            <label for="feat3" class="card card-3">
+                <img src="Ender-5.PNG">
+            </label>
+        </div>
+
+        <div class="text-display">
+            <div class="info-block" id="info1">
+                <h2>🌌 CÕI TẬN CÙNG GIỮA HƯ VÔ VĨNH HẰNG 🌌</h2>
+                <p class="ender-text">The End hiện ra như một dấu chấm lửng cô độc giữa đại dương hư vô, nơi thời gian dường như đã ngừng đập từ thuở sơ khai. Giữa màn đêm tím ngắt, những hòn đảo đá lơ lửng như mảnh vỡ của một giấc mơ tan biến, tỏa ra thứ ánh sáng nhợt nhạt và tĩnh lặng đến rợn người.</p>
+            </div>
+            <div class="info-block" id="info2">
+                <h2>👁️ VŨ ĐIỆU CỦA NHỮNG BÓNG MA TÍM 👁️</h2>
+                <p class="ender-text">Dưới bầu trời tăm tối không trăng sao, những đôi mắt tím rực lửa của bầy Endermen lấp lánh như những vì tinh tú bị nguyền rủa trong hư không. Trên đỉnh cao của những cột trụ pha lê, bóng dáng vĩ đại của Rồng Thiêng quạt đôi cánh đen thẫm, canh giữ ngưỡng cửa cuối cùng của định mệnh.</p>
+            </div>
+            <div class="info-block" id="info3">
+                <h2>🏰 NHỮNG THÀNH ĐÀI HUY HOÀNG TRONG HOANG PHỐ 🏰</h2>
+                <p class="ender-text">Xa xăm phía sau hố thẳm không đáy là các thành phố Ender vươn cao kiêu hãnh với sắc tím đặc trưng của đá Purpur và báu vật Elytra lộng lẫy. Đây không chỉ là điểm kết thúc, mà còn là nơi những kẻ chinh phục thực thụ chạm tay vào quyền năng tối thượng của bầu trời bao la.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
